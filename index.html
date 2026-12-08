@@ -30,6 +30,7 @@ nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: 
 nav button { flex: 1; padding: 12px 0; background: none; border: 0; color: var(--dim); font-size: 15px; }
 nav button.on { color: var(--accent); font-weight: 600; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: var(--dim); margin: 18px 14px 6px; font-weight: 600; }
+h2.sec { font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--fg); margin-top: 26px; }
 .task { padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .task .t { font-weight: 500; }
 .task .b { color: var(--dim); font-size: 13px; margin-top: 2px; }
@@ -152,8 +153,17 @@ function render() {
   const sent = store.sent;
   let html = failed.length ? `<h2>Not applied</h2>` + failed.map((f, i) =>
     `<div class="task"><div class="t">${esc(f.action)}${f.arg ? ": " + esc(f.arg) : ""}</div><div class="b">${esc(f.title)}</div><div class="b" style="color:var(--bad)">${esc(f.error)}</div><button class="link" data-clear="${i}">Clear</button></div>`).join("") : "";
-  let group = null;
-  snapshot[view].forEach((t, i) => {
+  // Decisions splits like Sift's: Now (Committed and Must, the `now` rows) first, then Spare time.
+  let rows = snapshot[view].map((t, i) => [t, i]);
+  const split = view === "inbox" && rows.some(([t]) => "now" in t);
+  if (split) rows = [...rows.filter(([t]) => t.now), ...rows.filter(([t]) => !t.now)];
+  let group = null, sec = null;
+  rows.forEach(([t, i]) => {
+    if (split && !!t.now !== sec) {
+      sec = !!t.now; group = null;
+      const n = snapshot[view].filter((r) => !!r.now === sec).length;
+      html += `<h2 class="sec">${sec ? "Now" : "Spare time"} <small>${n}</small></h2>`;
+    }
     if (t.group !== group) { group = t.group; html += `<h2>${esc(group || "")}</h2>`; }
     const s = sent[t.title];
     const bits = [t.priority && `<span class="pill ${esc(t.priority)}">${esc(t.priority)}</span>`, t.due && `<span class="pill">📅 ${esc(t.due)}</span>`,
