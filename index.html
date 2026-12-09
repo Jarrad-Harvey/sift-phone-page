@@ -10,10 +10,10 @@
 <link rel="apple-touch-icon" href="icon.png">
 <title>Sift</title>
 <!--
-Sift on the phone. Reads snapshot.json from the private repo sift-phone and writes each
+Sift on the phone. Reads snapshot.json from the private repo sift-sync and writes each
 action as replies/<time>-<id>.json there; the MacBook's phone-snapshot applies them with
 `sift act` and moves refused ones to failed/. Nothing here holds data: the GitHub token
-(fine-grained, contents read/write on sift-phone only) is kept in this phone's localStorage.
+(fine-grained, contents read/write on sift-sync only) is kept in this phone's localStorage.
 -->
 <style>
 :root { color-scheme: light dark; --bg: #fff; --fg: #1c1c1e; --dim: #8e8e93; --line: #e5e5ea; --card: #f2f2f7; --accent: #0a84ff; --warn: #ff9f0a; --bad: #ff453a; }
@@ -61,7 +61,7 @@ label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; 
 <nav id="nav"></nav>
 <script>
 "use strict";
-const REPO = "Jarrad-Harvey/sift-phone";
+const REPO = "Jarrad-Harvey/sift-sync";
 const VIEWS = [["inbox", "Decisions"], ["next", "Next"], ["deadlines", "Deadlines"]];
 const store = {
   get token() { return localStorage.getItem("token") || ""; },
@@ -212,7 +212,7 @@ function openTask(i) {
 function closePanel() { document.querySelectorAll(".panel").forEach((p) => p.remove()); }
 
 function setup() {
-  $("#main").innerHTML = `<div class="msg">Paste a GitHub fine-grained token with Contents read and write on <b>sift-phone</b> only. It stays on this phone.
+  $("#main").innerHTML = `<div class="msg">Paste a GitHub fine-grained token with Contents read and write on <b>sift-sync</b> only. It stays on this phone.
     <label>Token</label><input id="tok" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="send" id="save">Save</button></div></div>`;
   $("#save").onclick = () => { store.token = $("#tok").value.trim(); load(); };
 }
